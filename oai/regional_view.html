@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Regional MRI prediction | OAI</title>
+<style>
+:root{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;line-height:1.45;color:#162f38;background:#f3f6f5;--faint:#516872;--ink:#114754;--green:#0b655e;--line:#dce6e3}
+*{box-sizing:border-box}body{margin:0}main{max-width:1160px;margin:auto;padding:36px 28px}header{margin:8px 0 24px}header div{color:var(--green);font-weight:700;font-size:12px;letter-spacing:1.5px;text-transform:uppercase}
+h1{font-size:clamp(25px,4vw,38px);font-weight:620;letter-spacing:-1.3px;line-height:1.2;margin:8px 0}h2{font-size:17px;margin:0 0 9px}p{margin:6px 0;color:var(--faint);font-size:14px}
+.panel,details{border:1px solid var(--line);background:white;border-radius:14px;padding:20px;margin:14px 0}
+.controls{display:flex;gap:16px;flex-wrap:wrap;align-items:flex-end;margin-bottom:18px}
+label{flex:1;display:grid;gap:5px;min-width:170px;font-size:12px;color:var(--faint);font-weight:620}
+select,button{color:var(--ink);font:inherit;font-size:14px;cursor:pointer;min-height:40px;border-radius:8px;border:1px solid #c4d3d1;background:#fff;padding:7px 10px;max-width:100%}
+button{font-weight:600}button:hover,select:hover{background:#eaf5f1}
+button[aria-pressed="true"]{color:white;background:var(--ink);border-color:var(--ink)}
+button:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #e49739;outline-offset:2px}
+.target{display:flex;gap:5px;flex-wrap:wrap}
+.scroll{overflow-x:auto;margin:12px -6px 8px}table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right}
+th,td{padding:13px 10px;vertical-align:middle;border-bottom:1px solid var(--line)}
+th:first-child{text-align:left}thead th{font-size:12px;font-weight:620;color:#4b6470}tbody th{font-weight:620;font-size:14px}tbody td{font-size:18px;font-weight:520}
+small{display:block;font-size:12px;font-weight:400;color:var(--faint);margin-top:2px}
+.focus{background:#e8f5f1;color:#07584e;font-weight:700}
+#caution{color:#784822;background:#fff5e5;border-radius:7px;padding:11px 14px;margin:13px 0;font-size:13px}
+#caution:empty{display:none}.row{display:flex;align-items:center;justify-content:space-between;gap:15px;flex-wrap:wrap}
+#trials{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:14px}
+#trials div{background:#f1f6f5;padding:13px;border-radius:9px;display:grid;gap:3px}
+#trials b{font-size:23px;color:var(--ink);font-weight:580;letter-spacing:-.5px}
+#trials div:last-child{background:#e1f2eb}
+#trials span{font-size:12px;color:#455d66;font-weight:550}
+summary{cursor:pointer;font-size:15px;font-weight:620}details p{margin-top:12px}
+footer{display:flex;gap:14px;flex-wrap:wrap;margin:20px 0;font-size:13px}a{color:#075e64;text-underline-offset:3px}
+@media(max-width:700px){main{padding:16px 12px}.panel,details{padding:15px}#trials{grid-template-columns:repeat(2,1fr)}.row select{width:100%}th,td{padding:11px 9px}th:first-child{position:sticky;left:0;background:#fff;white-space:normal;min-width:108px;max-width:140px}.controls{gap:12px}label{flex:1 1 100%}}
+.forest{margin:20px 0 8px;display:grid;grid-template-columns:minmax(86px,140px) 1fr minmax(98px,134px);gap:0 12px;align-items:center;font-size:14px;font-variant-numeric:tabular-nums}
+.forest>div{padding:7px 0}.forest .est{text-align:right}.forest .interval,.forest .scale{position:relative}
+.forest .interval{height:30px;background:linear-gradient(#e5efed,#e5efed) 0 50%/100% 1px no-repeat}
+.interval:before{content:"";position:absolute;left:50%;top:-8px;bottom:-8px;border-left:1px dashed #819b9c}
+.interval b,.interval i{position:absolute;display:block;top:50%;background:var(--green)}
+.interval i{border-radius:2px;height:3px;transform:translateY(-50%)}
+.interval b{width:11px;height:11px;border-radius:50%;transform:translate(-50%,-50%);box-shadow:0 0 0 2px white}
+.forest .scale{grid-column:2;display:flex;justify-content:space-between;font-size:12px;color:var(--faint)}
+.forest .scale span:nth-child(2){position:absolute;left:50%;transform:translateX(-50%)}
+@media(max-width:520px){.forest{grid-template-columns:78px 1fr 100px;gap:0 6px}.forest small{font-size:11px}}
+</style>
+</head>
+<body>
+<main>
+<header><div>Osteoarthritis Initiative · Exploratory study</div>
+<h1>Can knee X-rays predict regional MRI lesions?</h1>
+<p>Compare each close-up with the whole knee on the same test patients. Higher AUROC means better separation of positive and negative knees.</p></header>
+<section class="panel">
+<div class="controls">
+<div class="target" aria-label="MRI outcome" role="group">
+<button data-key="size" aria-pressed="false">BML</button>
+<button data-key="dominant" aria-pressed="true">BME proxy</button>
+</div>
+<label>Validation<select id="scheme">
+<option value="site">Held-out sites</option><option value="patient mean">Three patient splits</option>
+</select></label>
+<label>Which knees to compare<select id="group"></select></label>
+<label>Question<select id="mode">
+<option value="images">Does cropping help?</option>
+<option value="increment">Does the crop add to grading?</option>
+<option value="combined">Which combined model?</option>
+</select></label>
+</div>
+<div aria-live="polite">
+<p id="definition"></p>
+<p id="population"></p>
+<div class="scroll">
+<table aria-label="Regional AUROCs"><thead id="head"></thead><tbody id="results"></tbody></table>
+</div>
+<p>Small numbers show patient bootstrap 95% intervals. The change compares the two scores in each row. An interval crossing zero leaves the direction uncertain.</p>
+<div id="caution"></div>
+</div>
+</section>
+<section class="panel">
+<div class="row"><h2>How stable is the result?</h2><select id="area" aria-label="Anatomical region"></select></div>
+<p id="model"></p>
+<div id="trials" aria-live="polite"></div>
+<p>Each patient split uses five folds. The last estimate pools predictions from five models, each tested on a different OAI enrollment site. These are internal validations.</p>
+</section>
+<section class="panel">
+<h2>Performance by held-out enrollment site</h2>
+<p id="sitecontext"></p>
+<div class="forest" id="sites" role="group" aria-label="Site-specific AUROC estimates and patient bootstrap intervals"></div>
+<p>Dots show AUROC and lines show 95% intervals. Counts are positive knees / evaluated knees. The dashed line marks chance ranking. These five estimates use all matched grades at each site, independently of the group selected above.</p>
+</section>
+<details><summary>How to interpret the comparison</summary>
+<p>The whole-knee and close-up image models use only the radiograph at inference. Both use 224 × 224 pixels, the same tuning depth and the same held-out participants. One projection superimposes the front and back of the joint. Some neighboring bone and joint space also appear in each crop.</p>
+<p>The conventional model uses age, sex, BMI, KL grade and both joint-space narrowing grades. Each combined model adds one image score from the same outcome. The training scores for this step came from inner folds that excluded the patient being scored.</p>
+<p>The study started with 2,016 original knees. For each anatomical target, both MRI outcomes must be determinable. Project 30 lacks composition scores and contributes only negatives to each paired analysis. Choose projects 22 and 65 to see the effect of restricting evaluation to projects with both measurements. The regional groups overlap. Their counts cannot be added together.</p>
+<p>Automated image alerts never excluded a regional crop. The reviewed medial tibial sample was retained in full. The three other localizations are exploratory pending separate visual checks.</p>
+<p>The overall scores compare all positive and negative knees. Selecting the same KL grade or site restricts the eligible pairs and weights each pair equally. A random ranking has an AUROC of 0.5. A dash means no estimate was available.</p>
+<p>The 2,000 bootstrap samples keep both knees and every model score together. Samples without an eligible pair are omitted. Intervals condition on the fitted models, with no adjustment for multiple comparisons, retraining or site selection. Scores in the patient view are mean AUROCs across three different assignments of the same patients.</p>
+</details>
+<footer><a href="comparison.md">Detailed results</a><a href="labels.md">MRI definitions</a><a href="access.md">Additional early cases</a><a href="audit.md">Quality checks</a><a href="medial_signoff.md">Medial review</a><a href="crops.md">New crop methods</a></footer>
+</main>
+<script>
+"use strict";
+const study=__REGIONAL__;
+const el=id=>document.getElementById(id);
+const menus={
+ images:["whole","region","Whole knee","Regional crop"],
+ increment:["clinical","clinical_region","Conventional","Plus crop"],
+ combined:["clinical_whole","clinical_region","Grading + whole","Grading + crop"]
+};
+const friendly={"All":"All matched knees","Within KL":"Same KL grade","Within site":"Same site","Within site and KL":"Same site and KL grade","KL 0-1":"KL 0–1","KL 0-2":"KL 0–2","Symptomatic KL 0-2":"Symptomatic KL 0–2","Projects 22 and 65 within KL":"Projects 22 and 65, same KL"};
+for(const g of study.groups)el("group").add(new Option(friendly[g]||g,g));
+for(const [key,a] of Object.entries(study.areas))el("area").add(new Option(a.name,key));
+const format=(n,signed=false)=>n===null?"—":(signed&&n>0?"+":"")+n.toFixed(3);
+function cell(a,cls="",signed=false){
+ const range=a[1]===null?"":format(a[1],signed)+" to "+format(a[2],signed);
+ return '<td class="'+cls+'">'+format(a[0],signed)+'<small>'+range+'</small></td>';
+}
+let target="dominant";
+function render(){
+ const scheme=el("scheme").value,group=el("group").value;
+ const [left,right,first,second]=menus[el("mode").value];
+ const effect=right+" minus "+left;
+ el("definition").textContent=target==="size"?"BML requires a size grade of 2 or 3 in at least one MRI subregion, including cysts.":"The BME proxy requires size grade 2 or 3 and more than 66% noncystic tissue in the same subregion. Some cystic tissue can remain.";
+ const same=group==="Within KL"||group==="Projects 22 and 65 within KL";
+ el("population").textContent= (scheme==="site"?"Every patient’s site was excluded from training. ":"Every test patient was excluded from training. ")+(same?"Only knees of identical KL grade are compared.":group==="Within site"?"Each pair comes from one site.":group==="Within site and KL"?"Every pair has identical KL grade and site.":"Each positive knee is compared with all negatives in the selected group.");
+ el("head").innerHTML="<tr><th>Region</th><th>Positive / knees</th><th>"+first+"</th><th class='focus'>"+second+"</th><th>AUROC change</th></tr>";
+ let min=Infinity;
+ el("results").innerHTML=Object.values(study.areas).map(area=>{
+   const d=area.targets[target][group],p=d.pred[scheme];
+   min=Math.min(min,d.positive_people);
+   return '<tr><th scope="row">'+area.name+'</th><td>'+d.positive+" / "+d.knees.toLocaleString("en-US")+"<small>"+d.positive_people+" positive people</small></td>"+cell(p[left])+cell(p[right],"focus")+cell(p[effect],"",true)+"</tr>";
+ }).join("");
+ el("caution").textContent=min<30?"At least one region has fewer than 30 positive patients. A few cases can shift the estimate considerably. Treat sparse subgroup results as exploratory.":"";
+ const reg=study.areas[el("area").value],results=reg.targets[target][group];
+ el("model").textContent=second+" · "+(target==="size"?"BML":"BME proxy")+" · "+(friendly[group]||group)+" · "+results.valid_draws.toLocaleString("en-US")+" valid bootstrap draws";
+ el("trials").innerHTML=[...study.splits,"site"].map((key,i)=>{
+   const a=results.pred[key][right];
+   return "<div><span>"+(key==="site"?"Held-out sites":"Patient split "+(i+1))+"</span><b>"+format(a[0])+"</b><small>"+(a[1]===null?"—":format(a[1])+" to "+format(a[2]))+"</small></div>";
+ }).join("");
+ el("sitecontext").textContent=reg.name+" · "+second+" · "+(target==="size"?"BML":"BME proxy")+" · All grades";
+ el("sites").innerHTML=Array.from("ABCDE",letter=>{
+   const cases=reg.targets[target]["Site "+letter],a=cases.pred.site[right];
+   const whisker=a[1]===null?"":'<i style="left:'+100*a[1]+'%;width:'+100*(a[2]-a[1])+'%"></i>';
+   const mark=a[0]===null?"":'<b style="left:'+100*a[0]+'%"></b>';
+   return '<div>Site '+letter+'<small>'+cases.positive+' / '+cases.knees+'</small></div><div class="interval" aria-hidden="true">'+whisker+mark+'</div><div class="est">'+format(a[0])+'<small>'+(a[1]===null?"—":format(a[1])+' to '+format(a[2]))+'</small></div>';
+ }).join("")+'<div class="scale"><span>0</span><span>0.5</span><span>1</span></div>';
+}
+const buttons=document.querySelectorAll("[data-key]");
+for(const b of buttons)b.onclick=()=>{target=b.dataset.key;for(const btn of buttons)btn.setAttribute("aria-pressed",String(btn===b));render()};
+for(const id of ["scheme","group","mode","area"])el(id).onchange=render;
+render();
+</script>
+</body>
+</html>

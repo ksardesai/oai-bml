@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'">
+<title>OAI • What does joint training add?</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f4f6f5;color:#173643;font:16px/1.5 -apple-system,BlinkMacSystemFont,Arial,sans-serif;font-variant-numeric:tabular-nums}
+main,header>div{width:min(950px,94%);margin:auto}
+header{background:#153642;color:#fff;padding:30px 0 24px}
+small,.tiny{font-size:12px;letter-spacing:1.4px;font-weight:650;text-transform:uppercase}
+small{color:#9ee5d9}h1,h2,p{margin:0}
+h1{font:normal clamp(28px,4vw,40px)/1.25 Georgia,serif;margin:4px 0 9px}h2{font-size:19px;margin:0 0 8px}
+header p{color:#c2dadd}.controls,.line,.legend{display:flex;align-items:center;flex-wrap:wrap;gap:12px}
+.controls,.line{justify-content:space-between;margin:16px 0}
+button,select{font:inherit;padding:9px 13px;border-radius:8px;background:white;border:1px solid #9cb5bc;color:#153642;cursor:pointer;max-width:100%}
+button[aria-pressed=true]{background:#09675e;border-color:#09675e;color:white}
+button:hover,button:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid #bf6b25;outline-offset:3px}
+section,details{padding:22px;border-radius:12px;border:1px solid #cedbdb;background:white;margin:14px 0}
+.sub{font-size:14px;color:#4a6570}.tiny{color:#16675e}
+#description{max-width:840px}.counts{font-size:15px;font-weight:600;color:#284e5b}
+.block{display:grid;grid-template-columns:210px minmax(160px,1fr) 140px;align-items:center;gap:16px;border-bottom:1px solid #e1e7e6;padding:12px 0}
+.track{position:relative;height:32px;background:linear-gradient(to right,transparent 49.9%,#a4b6b8 49.9%,#a4b6b8 50.1%,transparent 50.1%),repeating-linear-gradient(to right,#e5ecec 0px,#e5ecec 1px,transparent 1px,transparent 25%);border-right:1px solid #e5ecec}
+.axis{display:flex;justify-content:space-between;color:#4a6570;font-size:12px}
+.band,.point{position:absolute;background:var(--c);top:50%;transform:translateY(-50%);height:3px}
+.point{width:13px;height:13px;border-radius:50%;outline:2px solid white;transform:translate(-50%,-50%)}
+.numbers{text-align:right;font-size:21px;font-weight:650}
+.numbers span,.block b span{display:block;font:13px/1.4 -apple-system,BlinkMacSystemFont,Arial,sans-serif;color:#526871}
+.note{background:#e9f6f3;margin-top:18px;padding:15px;border-left:4px solid #197365}
+.warn{background:#fff7ea;padding:12px 15px;border-left:4px solid #b87427;margin-top:14px}
+summary{cursor:pointer;font-weight:650}
+table{width:100%;border-collapse:collapse;min-width:520px;font-size:15px}th,td{border-bottom:1px solid #e1e7e6;text-align:right;padding:10px 5px}th:first-child,td:first-child{text-align:left}.scroll{overflow-x:auto}
+a{color:#07635a}footer{padding:8px 0 34px;font-size:14px}
+@media(max-width:690px){section,details{padding:15px}.block{grid-template-columns:1fr 100px;gap:6px}.block .track,.axis{grid-column:1/3;grid-row:2}.block b{font-size:15px}.numbers span{font-size:11px}.numbers{font-size:19px}.block.top{border:0;padding-bottom:0}label{max-width:100%}}
+</style>
+</head>
+<body>
+<header><div><small>Osteoarthritis Initiative · internal validation</small>
+<h1>Does learning arthritis grade help?</h1>
+<p>Every model sees the X-ray alone when predicting an MRI finding. What changes is how we train it.</p></div></header>
+<main>
+<nav class="controls" aria-label="Compare models">
+<div><button data-target="size" aria-pressed="true">BML</button> <button data-target="dominant" aria-pressed="false">BME proxy</button></div>
+<label><span class="tiny">Knees &nbsp;</span><select id="group"></select></label>
+</nav>
+<p id="description"></p>
+<section>
+<div class="line"><h2>AUROC on held-out knees</h2><span class="counts" id="counts"></span></div>
+<p id="scope" class="sub"></p>
+<div class="block top"><span class="tiny">Training</span><div id="axis" class="axis"></div><span class="sub" style="text-align:right">Mean and 95% interval</span></div>
+<div id="chart"></div>
+<div class="note" id="change" aria-live="polite"></div>
+<p class="sub" style="margin-top:13px">A score of 0.50 means chance ranking. Each dot shows the mean across three patient splits. Lines show 95% intervals. The paired difference uses the same people in both models.</p>
+<div id="warning"></div>
+</section>
+<details><summary>See each patient split and the model trained on both MRI targets alone</summary>
+<div class="scroll"><table><thead><tr><th>Training</th><th>Split 1</th><th>Split 2</th><th>Split 3</th><th>Mean</th></tr></thead><tbody id="splits"></tbody></table></div>
+<p class="sub" id="klEffect"></p></details>
+<details><summary>How to interpret the study</summary>
+<p>We fine-tuned the last projection of ConvNeXt-Tiny and its output layers. The one-target model learns one MRI finding at a time. Joint training uses both MRI outcomes and also asks the model to assign a KL grade. Reader grades are used for training and subgroup selection.</p>
+<p style="margin-top:10px">The additional 690 knees contribute only KL labels. They include 99 knees with uncertain noncystic status and 591 additional opposite knees from existing films. Those new crops passed automated checks and await human review. The early training experiment restricts MRI supervision to KL 0–1 while retaining all eligible KL training examples.</p>
+<p style="margin-top:10px">Each patient and both knees stay together in every fold. The 95% intervals use 2,000 paired participant resamples with the trained predictions held fixed. These exploratory results measure discrimination within OAI. The estimates omit refitting uncertainty.</p></details>
+<footer><a href="more/comparison.md">Full comparison</a> · <a href="early/comparison.md">KL 0–1 experiment</a> · <a href="extra.md">Additional knees</a> · <a href="all/audit.md">Verification</a></footer>
+</main>
+<script>
+"use strict";
+const data=__SCORES__;
+const el=id=>document.getElementById(id);
+const choices={"All":"All matched knees","Within KL":"Same KL grade only","Within KL 0-1":"Same grade within KL 0–1","KL 0-1":"KL 0–1","KL 0-2":"KL 0–2","Symptomatic KL 0-2":"Symptomatic KL 0–2","Projects 22 and 65":"Projects with composition scores"};
+for(const key of Object.keys(data.size))el("group").add(new Option(choices[key]||key,key));
+const descriptions={size:"BML means a tibiofemoral lesion with MRI size grade 2 or 3, including any cystic component.",dominant:"The BME proxy also requires more than 66% noncystic tissue in that same qualifying region. It cannot establish pure edema."};
+const labels={T:["Single task","One MRI outcome","#47677b"],dual:["Two MRI targets","No KL objective","#5b5477"],joint:["Joint training","Both MRI outcomes + KL","#0a7367"],more:["Joint + extra knees","690 added for KL only","#995118"],early:["Early training","MRI labels only at KL 0–1","#79478b"]};
+const f=x=>x.toFixed(3),s=x=>(x>0?"+":"")+x.toFixed(4);
+const delta=a=>"<b>"+s(a[0])+"</b> ("+s(a[1])+" to "+s(a[2])+")";
+let target="size";
+function render(){
+ const group=el("group").value,subset=data[target][group],r=subset.scores;
+ el("description").textContent=descriptions[target];
+ el("counts").textContent=subset.yes+" positive / "+subset.n.toLocaleString()+" knees · "+subset.people.toLocaleString()+" people";
+ el("scope").textContent=group.startsWith("Within")?"Each positive knee is compared only with negative knees of the same KL grade. For example, a KL 1 knee is compared only with other KL 1 knees.":"Each positive knee is compared with every negative knee in this group.";
+ const min=Math.min(.4,Math.floor(Math.min(...Object.keys(labels).filter(k=>r[k]).map(k=>r[k][1]))*10)/10);
+ const pos=x=>100*(x-min)/(1-min);
+ el("axis").innerHTML=Array.from({length:5},(_,i)=>"<span>"+(min+(1-min)*i/4).toFixed(2)+"</span>").join("");
+ let chart="",rows="";
+ for(const [k,[label,explain,color]] of Object.entries(labels)){
+  if(!r[k])continue;
+  const a=r[k];
+  rows+="<tr><td>"+label+"</td>"+[3,4,5,0].map(j=>"<td>"+f(a[j])+"</td>").join("")+"</tr>";
+  if(k==="dual")continue;
+  chart+='<div class="block"><b>'+label+'<span>'+explain+'</span></b><div class="track" style="--c:'+color+'"><i class="band" style="left:'+pos(a[1])+'%;width:'+(pos(a[2])-pos(a[1]))+'%"></i><i class="point" style="left:'+pos(a[0])+'%"></i></div><div class="numbers">'+f(a[0])+'<span>'+f(a[1])+' to '+f(a[2])+'</span></div></div>';
+ }
+ el("chart").innerHTML=chart;el("splits").innerHTML=rows;
+ el("change").innerHTML="Compared with single-task training, joint training changed AUROC by "+delta(r["joint minus T"])+". With the extra knees the change from single-task training was "+delta(r["more minus T"])+"."+(r.early?" Restricting MRI labels to KL 0–1 changed AUROC by "+delta(r["early minus more"])+" relative to using MRI labels across all grades.":"");
+ el("klEffect").innerHTML="Adding KL training to the two MRI tasks on the same knees changed AUROC by "+delta(r["joint minus dual"])+".";
+ el("warning").innerHTML=subset.yes<50?'<p class="warn">Only '+subset.yes+' positive knees contribute here. A small number of cases can shift the estimate substantially.</p>':"";
+}
+const buttons=document.querySelectorAll("[data-target]");
+for(const btn of buttons)btn.onclick=()=>{target=btn.dataset.target;for(const b of buttons)b.setAttribute("aria-pressed",String(b===btn));render();};
+el("group").onchange=render;render();
+</script>
+</body></html>

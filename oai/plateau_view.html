@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'">
+<title>OAI • Medial tibial plateau</title>
+<style>
+*{box-sizing:border-box}
+body{background:#f3f6f5;margin:0;font:16px/1.48 -apple-system,BlinkMacSystemFont,Arial,sans-serif;color:#183846;font-variant-numeric:tabular-nums}
+main,.wrap{width:min(94%,922px);margin:auto}header{background:#133746;color:white;padding:30px 0 24px}
+header p{color:#d1e6e4}h1,h2,p{margin:0}h1{font:normal clamp(28px,4vw,39px)/1.25 Georgia,serif;margin:5px 0 9px}h2{font-size:20px;margin:0 0 6px}
+small,label{font-size:12px;text-transform:uppercase;font-weight:650;letter-spacing:1.2px}small{color:#91dfcd}
+nav,.controls,.line{display:flex;align-items:center;gap:10px;flex-wrap:wrap}nav,.line{justify-content:space-between;margin:18px 0}
+button,select{max-width:100%;font:inherit;border-radius:8px;border:1px solid #91aab1;padding:9px 14px;background:white;color:#183846;cursor:pointer}
+button[aria-pressed=true]{color:white;background:#08695d;border-color:#08695d}
+button:hover,button:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid #b1692e;outline-offset:2px}
+section,details{padding:21px;border:1px solid #d6e1dd;border-radius:12px;background:white;margin:14px 0}
+.sub,footer{color:#506771;font-size:14px}.grid{display:grid;align-items:center;grid-template-columns:1.05fr 1fr 1fr;gap:10px;margin:18px 0}
+.key{text-align:center;font-weight:650}.key span,.label span,.score span{display:block;font-size:13px;font-weight:400;color:#4c646b}
+.label{font-weight:650;padding-right:5px}.score{padding:18px 4px;text-align:center;background:#f0f4f7;border-radius:8px;line-height:1.3;font-size:32px;font-weight:600;letter-spacing:-.5px}
+.score.medial{background:#e1f2ea;color:#0a594f}.score span{letter-spacing:0;margin-top:4px}
+#counts{font-weight:630}.note{background:#fff5e8;border-left:4px solid #b36927;margin:14px 0 0;padding:12px 16px}
+#context{color:#42626c}#effects{margin-top:14px}#effects>div{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px;padding:9px 0;border-top:1px solid #e0e7e4}
+#effects b{font-weight:620}#effects em{font-style:normal;color:#486572;font-size:14px}
+summary{font-weight:650;cursor:pointer}details p{margin-top:10px}a{color:#0d6358}footer{padding:8px 0 36px}footer a{display:inline-block;margin:5px 10px 5px 0}
+@media(max-width:635px){section,details{padding:13px}.grid{gap:6px;grid-template-columns:.92fr 1fr 1fr}.key,.label{font-size:14px}.score{font-size:24px;padding:12px 2px}.score span,.label span,.key span{font-size:11px}.controls{max-width:100%}#effects>div{display:block}#effects b{display:block;margin-top:4px}}
+</style>
+</head>
+<body>
+<header><div class="wrap"><small>OAI • Baseline MRI • Patient-held-out results</small>
+<h1>What helps predict a medial tibial lesion?</h1>
+<p>The four models predict the same MRI finding. The columns change the area of the X-ray. The rows change which layers learn from the study.</p>
+</div></header>
+<main>
+<nav aria-label="Choose the MRI finding and group">
+<div class="controls"><button data-target="size" aria-pressed="true">BML</button><button data-target="dominant" aria-pressed="false">BME proxy</button></div>
+<div class="controls"><label for="group">Compare</label><select id="group"></select></div>
+</nav>
+<p id="def"></p>
+<section aria-live="polite">
+<div class="line" style="margin-top:0"><h2>Image-only AUROC</h2><div id="counts"></div></div>
+<p id="context"></p>
+<div class="grid">
+<div></div>
+<div class="key">Whole knee<span>Original field</span></div><div class="key">Medial plateau<span>Focused crop</span></div>
+<div class="label">Original tuning<span>Last projection</span></div>
+<div class="score" id="whole_shallow"></div><div class="score medial" id="medial_shallow"></div>
+<div class="label">Deeper tuning<span>Full last block</span></div>
+<div class="score" id="whole_deep"></div><div class="score medial" id="medial_deep"></div>
+</div>
+<p class="sub">Smaller numbers show 95% intervals. An AUROC of 0.5 corresponds to chance ranking. Both image fields use 224 × 224 inputs.</p>
+<div id="alert"></div>
+</section>
+<section>
+<h2>How much did each change help?</h2>
+<p class="sub">Each change compares the same test knees. An interval spanning zero leaves the direction uncertain.</p>
+<div id="effects"></div>
+</section>
+<section><h2>How much does arthritis severity explain?</h2><p id="clinical"></p>
+<p class="sub" style="margin-top:9px">The conventional model uses age, sex, BMI, KL grade and medial and lateral joint-space narrowing scores. None of those measurements enter the four image models at prediction time.</p></section>
+<details><summary>Which knees were included?</summary>
+<p>All four models use the same five patient groups with both sides of each film kept together. Only 1,981 knees have both medial tibial outcomes available. An additional 626 knees contribute to the KL task during training only. The 35 knees with uncertain composition have no MRI training label in this paired comparison.</p>
+<p>The medial region includes the joint margin and proximal tibia, with anterior, central and posterior anatomy overlapping in projection. A new automated localizer estimated each region without MRI or KL information. The earlier sign-off covered the full-knee crops. The regional crops need their own review.</p>
+<p>The 95% intervals resample patients 2,000 times. They hold predictions fixed and omit uncertainty from retraining, changing splits and selecting between multiple comparisons. All findings are exploratory internal evaluations.</p>
+</details>
+<footer><a href="comparison.md">Paired results</a><a href="increment.md">Added value over grading</a><a href="low_kl_support.md">Early case counts</a><a href="grade_mix.md">KL distribution</a><a href="medial.md">Region placement</a><a href="audit.md">Verification</a></footer>
+</main>
+<script>
+"use strict";
+const study=__STUDY__;
+const el=k=>document.getElementById(k);
+const groups={"All":"All matched knees","Within KL":"Only pairs with the same KL grade","KL 0-1":"KL 0–1","KL 0-2":"KL 0–2","Symptomatic KL 0-2":"Symptomatic KL 0–2"};
+for(const key of Object.keys(study.size))el("group").add(new Option(groups[key]||key,key));
+const defs={size:"BML requires MRI size grade 2 or 3 in at least one of the three medial tibial regions, including any cysts.",dominant:"The BME proxy also requires a noncystic share above 66% in the same qualifying region. This MRI score allows some cystic tissue."};
+const effects={"medial_shallow minus whole_shallow":"Use the medial crop with original tuning","medial_deep minus whole_deep":"Use the medial crop with deeper tuning","whole_deep minus whole_shallow":"Tune deeper on the whole knee","medial_deep minus medial_shallow":"Tune deeper on the medial crop","medial_deep minus whole_shallow":"Change both the image area and tuning depth"};
+const n=x=>x.toLocaleString("en-US"), f=x=>x.toFixed(3),s=x=>(x>0?"+":"")+x.toFixed(3);
+let target="size";
+function render(){
+ const g=el("group").value,d=study[target][g],r=d.values;
+ el("counts").textContent=n(d.positive)+" positive / "+n(d.n)+" knees · "+n(d.people)+" people";
+ el("def").textContent=defs[target];
+ el("context").textContent=g==="Within KL"?"Each positive knee is ranked only against negative knees of the same KL grade.":"Each positive knee is ranked against all negative knees in the selected group.";
+ for(const key of ["whole_shallow","whole_deep","medial_shallow","medial_deep"]){
+   const a=r[key];
+   el(key).innerHTML=f(a[0])+"<span>"+f(a[1])+" to "+f(a[2])+"</span>";
+ }
+ el("effects").innerHTML=Object.entries(effects).map(([k,title])=>{
+   const a=r[k];
+   return "<div><span>"+title+"</span><b>"+s(a[0])+" <em>("+s(a[1])+" to "+s(a[2])+")</em></b></div>";
+ }).join("");
+ el("alert").innerHTML=d.positive<50?'<div class="note">Only '+n(d.positive)+' positive knees are available. A few cases can shift the AUROC considerably.</div>':"";
+ const kl=g==="Within KL"||/^KL [0-4]$/.test(g)?0.5:d.simple;
+ el("clinical").innerHTML=(kl==null?"":"Using only the reader’s KL grade gives an AUROC of <b>"+f(kl)+"</b>. ")+"The conventional model scores <b>"+f(r.clinical[0])+"</b> ("+f(r.clinical[1])+" to "+f(r.clinical[2])+").";
+}
+const buttons=document.querySelectorAll("[data-target]");
+for(const btn of buttons)btn.onclick=()=>{target=btn.dataset.target;for(const b of buttons)b.setAttribute("aria-pressed",String(b===btn));render();};
+el("group").onchange=render;
+render();
+</script>
+</body></html>
