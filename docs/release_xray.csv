@@ -1,0 +1,46 @@
+role,internal_field,release,file,raw_name,dictionary_range
+xr,id,0.9,kxr_sq_bu00,ID,
+xr,version,0.9,kxr_sq_bu00,VERSION,
+xr,source_visit,0.9,kxr_sq_bu00,,
+xr,side,0.9,kxr_sq_bu00,SIDE,
+xr,project,0.9,kxr_sq_bu00,READPRJ,
+xr,reader,0.9,kxr_sq_bu00,,
+xr,status,0.9,kxr_sq_bu00,,
+xr,adjudicated,0.9,kxr_sq_bu00,,
+xr,xr_barcode,0.9,kxr_sq_bu00,V00BARCDBU,
+xr,kl,0.9,kxr_sq_bu00,V00XRKL,
+xr,jsn_m,0.9,kxr_sq_bu00,V00XRJSM,
+xr,jsn_l,0.9,kxr_sq_bu00,V00XRJSL,
+xr,xrcytm,0.9,kxr_sq_bu00,V00XRCYTM,0–1 integers
+xr,xrcytl,0.9,kxr_sq_bu00,V00XRCYTL,0–1 integers
+xr,xrcyfm,0.9,kxr_sq_bu00,V00XRCYFM,0–1 integers
+xr,xrcyfl,0.9,kxr_sq_bu00,V00XRCYFL,0–1 integers
+xr,xrostm,0.9,kxr_sq_bu00,V00XROSTM,0–3 integers
+xr,xrostl,0.9,kxr_sq_bu00,V00XROSTL,0–3 integers
+xr,xrosfm,0.9,kxr_sq_bu00,V00XROSFM,0–3 integers
+xr,xrosfl,0.9,kxr_sq_bu00,V00XROSFL,0–3 integers
+xr,xrsctm,0.9,kxr_sq_bu00,V00XRSCTM,0–3 integers
+xr,xrsctl,0.9,kxr_sq_bu00,V00XRSCTL,0–3 integers
+xr,xrscfm,0.9,kxr_sq_bu00,V00XRSCFM,0–3 integers
+xr,xrscfl,0.9,kxr_sq_bu00,V00XRSCFL,0–3 integers
+xr,xrattm,0.9,kxr_sq_bu00,V00XRATTM,
+xr,xrattl,0.9,kxr_sq_bu00,V00XRATTL,
+xr,xrchm,0.9,kxr_sq_bu00,V00XRCHM,
+xr,xrchl,0.9,kxr_sq_bu00,V00XRCHL,
+pa,id,0.2.3,XRay00,ID,
+pa,version,0.2.3,XRay00,VERSION,
+pa,source_visit,0.2.3,XRay00,,
+pa,pa_exam,0.2.3,XRay00,V00EXAMTP,
+pa,pa_side,0.2.3,XRay00,V00XRSIDE,
+pa,pa_complete,0.2.3,XRay00,V00XRCOMP,
+pa,pa_rating,0.2.3,XRay00,V00ACCEPT,
+pa,pa_date,0.2.3,XRay00,V00XRDATE,
+pa,pa_barcode,0.2.3,XRay00,V00XRBARCD,
+pa,pa_reason,0.2.3,XRay00,V00XNDREAS,
+pa,pa_align,0.2.3,XRay00,V00ALIGN,
+pa,pa_center,0.2.3,XRay00,V00CENTER,
+pa,pa_depict,0.2.3,XRay00,V00DEPICT,
+pa,pa_expose,0.2.3,XRay00,V00EXPOSE,
+pa,pa_motion,0.2.3,XRay00,V00MOTION,
+pa,pa_positn,0.2.3,XRay00,V00POSITN,
+pa,pa_tech,0.2.3,XRay00,V00XRTECID,
