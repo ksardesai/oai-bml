@@ -1,5 +1,5 @@
 #!/bin/sh
-# Usage from project root: ./run.sh /approved/study_root unique_run_name
+# Usage from project root: sh run.sh /approved/study_root unique_run_name
 set -eu
 umask 077
 : "${1:?Specify the study root that contains data/raw}"
