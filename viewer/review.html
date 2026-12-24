@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src oai-film:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; connect-src 'none'">
+<title>OAI Review</title>
+<style>
+:root { color-scheme:dark; --ink:#edf3f5; --muted:#a3b2bd; --line:#303c47; --accent:#82e1cd;
+  --panel:#151d24; --button:#202b35; --accent-bg:#123f3b; --warn:#f4c58a; }
+* {box-sizing:border-box}
+[hidden]{display:none!important}
+body {background:#10161b;color:var(--ink);margin:0;height:100vh;
+  display:grid; grid-template-rows:auto minmax(0,1fr);
+  font:14px/1.42 -apple-system,BlinkMacSystemFont,sans-serif;font-variant-numeric:tabular-nums;user-select:none}
+header,nav,.row,footer,.controls,.cluster,.title {display:flex;align-items:center;gap:8px}
+header,.row,footer,.controls{justify-content:space-between}
+header {padding:11px 16px;border-bottom:1px solid var(--line);background:var(--panel)}
+button,select,input,textarea {font:inherit;color:inherit;min-width:0;border:1px solid #374552;border-radius:7px;
+  padding:6px 10px;background:var(--button);font-size:13px}
+button,select {cursor:pointer;white-space:nowrap;min-height:33px}
+input,textarea {background:#0e161c;user-select:text}
+input::placeholder,textarea::placeholder{color:#8e9ea9}
+input[type=range]{padding:0;max-width:110px;accent-color:var(--accent);cursor:pointer}
+button {font-weight:520}
+button:hover:enabled,select:hover:enabled {background:#2b3a46;border-color:#547080}
+button:disabled,fieldset:disabled {opacity:.5;cursor:default}
+button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible {outline:2px solid var(--accent);outline-offset:2px}
+button[aria-pressed="true"] {color:#a8f6e4;border-color:#47887e;background:var(--accent-bg);font-weight:620}
+button[aria-pressed="true"]:enabled:hover{background:#1d514b}
+button.primary {background:var(--accent);color:#092823;border-color:transparent;font-weight:650;padding-inline:16px}
+button.primary:enabled:hover{background:#a6f3e2}
+.segment {display:flex;gap:0}
+.segment button {flex:1;padding:6px 8px;border-radius:0;margin-left:-1px}
+.segment button:first-child {border-radius:7px 0 0 7px;margin-left:0}
+.segment button:last-child {border-radius:0 7px 7px 0}
+.segment button[aria-pressed=true],.segment button:focus-visible {z-index:1}
+.segment button[data-value="?"][aria-pressed=true],.segment button[data-value="indeterminate"][aria-pressed=true]{background:#392e20;color:#f7d29f;border-color:#836036}
+#batches button {padding-inline:14px}
+#choice {min-width:106px;font-family:ui-monospace,monospace}
+#index {color:var(--muted);font-size:13px;min-width:55px;text-align:center}
+#reviewer {width:108px}
+label {font-size:13px;color:var(--muted)}
+main {display:grid;grid-template-columns:minmax(0,1fr) clamp(372px,32vw,448px);min-height:0}
+#work {display:grid;grid-template-rows:minmax(0,1fr) auto;min-width:0;min-height:0}
+#viewport {overflow:auto;background:#030507;overscroll-behavior:contain;min-height:0}
+#stage {width:max-content;height:max-content;min-width:100%;min-height:100%;display:grid;place-items:center;color:var(--muted)}
+img {display:block;cursor:grab;-webkit-user-drag:none}
+img:active{cursor:grabbing}
+.controls {padding:10px 12px;border-top:1px solid var(--line);flex-wrap:wrap}
+.controls button {padding:4px 10px}
+output {text-align:center;min-width:42px;font-size:13px}
+#size {font-size:12px;color:var(--muted)}
+aside {display:grid;grid-template-rows:auto minmax(0,1fr) auto;background:var(--panel);border-left:1px solid var(--line);min-height:0}
+#progressbox {padding:16px 18px 0}
+h1 {font-weight:640;font-size:17px;letter-spacing:-.2px;margin:0}
+#count {font-size:12px;color:var(--accent)}
+.track {margin-top:10px;height:4px;border-radius:4px;overflow:hidden;background:#30404a}
+#progress {height:100%;width:0;background:var(--accent)}
+#panel {min-height:0;overflow:auto;padding:14px 18px}
+p {margin:0;color:var(--muted);font-size:13px}
+b {color:var(--ink);font-weight:600}
+fieldset {border:0;padding:0;margin:0;min-width:0}
+#quickReview {margin-top:11px}
+#bothClear {flex:1;color:#b6f5e8;border-color:#467e75;background:#163935;font-weight:640}
+#bothClear:enabled:hover {background:#20504a;border-color:var(--accent)}
+#quickDetails {margin-top:5px;font-size:12px;text-align:center}
+#quickHint {margin-top:3px;font-size:12px;text-align:center;color:var(--warn)}
+h2 {font-weight:560;font-size:13px;margin:14px 0 6px}
+.twosides {display:grid;grid-template-columns:1fr 1fr;gap:9px 12px;border-top:1px solid var(--line);margin-top:16px;padding-top:13px}
+.twosides>div {min-width:0}
+.side {font-weight:620}
+.side span {font-size:11px;color:var(--muted);font-weight:400;display:block;margin-top:1px}
+.twosides select,textarea {display:block;width:100%;margin-top:4px}
+.twosides .segment{margin-top:4px}
+.twosides .segment button {padding-inline:5px}
+textarea {resize:vertical;min-height:50px;padding:7px 8px}
+#apnotes{min-height:100px}
+#apInfo {border:1px solid var(--line);border-radius:8px;padding:12px;background:#10181e;margin-bottom:15px}
+#apInfo .row {align-items:baseline;font-size:13px;color:var(--muted)}
+#apInfo b {text-align:right}
+#apInfo p {margin-top:10px}
+#projectionHint {margin-top:7px;font-size:12px;color:var(--accent)}
+.help {font-size:12px;color:var(--muted);margin-top:10px}
+#issues,#error {color:var(--warn);font-size:13px;line-height:1.4;margin-top:10px}
+#error {margin:0 0 10px}
+footer {display:block;padding:12px 18px;border-top:1px solid var(--line)}
+#undoRow {margin-bottom:8px;padding:6px 8px 6px 11px;background:#12312f;border:1px solid #385e59;border-radius:7px}
+#lastApproval {font-size:13px;color:#b3efe3}
+#undoBoth {border-color:#518e84;background:#1c4642;color:#d8fff7;min-height:29px;padding:4px 12px}
+#undoBoth:enabled:hover {background:#296159}
+#saveStatus {font-size:12px;color:var(--accent)}
+#saveStatus[data-state="error"] {color:var(--warn)}
+#jump {padding:0;border:none;background:transparent;color:var(--muted);min-height:24px;font-size:12px;text-decoration:underline;text-underline-offset:3px}
+#bottomrow {margin-top:7px;gap:8px}
+#advance {flex:1}
+#reviewState {font-size:12px;color:var(--muted)}
+#save {padding-inline:16px}
+@media (max-width:1200px) {#size{display:none}.cluster{gap:5px}input[type=range]{width:80px}}
+@media (max-width:1040px) {.controls{gap:6px;padding:7px}.controls button{padding:4px 7px}#level{display:none}#batches button{padding-inline:9px}}
+@media (max-height:790px) {
+  header{padding:7px 12px} #progressbox{padding:10px 14px 0} .track{margin-top:7px}
+  #panel{padding:10px 14px} .twosides{margin-top:10px;padding-top:9px;gap:6px 10px}
+  h2{margin:9px 0 4px}footer{padding:7px 14px}#bottomrow{margin-top:3px}
+  textarea{min-height:42px}button,select{min-height:30px;padding-block:4px}.help{margin-top:6px}
+}
+</style>
+</head>
+<body>
+<header>
+ <div id="batches" class="segment" aria-label="Review set" role="group">
+   <button id="review40" disabled>Screening · 40</button><button id="ap60" disabled>AP tags · 60</button>
+ </div>
+ <nav aria-label="Film navigation">
+   <button id="prev" title="Previous film (left arrow)" disabled>← Back</button>
+   <select id="choice" aria-label="Review code" disabled></select><span id="index"></span>
+   <button id="next" title="Next film (right arrow)" disabled>Next →</button>
+ </nav>
+ <div class="cluster"><label for="reviewer">Reviewer</label>
+  <input id="reviewer" type="text" autocomplete="off" placeholder="Initials" maxlength="60" spellcheck="false" disabled>
+ </div>
+</header>
+<main>
+<section id="work" aria-label="Radiograph">
+ <div id="viewport" tabindex="0" aria-label="Drag to pan when zoomed"><div id="stage">Loading local films…</div></div>
+ <div class="controls">
+  <div class="cluster">
+   <button id="fit" title="Fit image (F)">Fit</button><button id="actual" title="Actual pixels (1)">1:1</button>
+   <button id="minus" aria-label="Zoom out">−</button><output id="scale"></output><button id="plus" aria-label="Zoom in">+</button>
+   <span id="size"></span>
+  </div>
+  <div class="cluster">
+   <label for="contrast">Contrast</label><input id="contrast" type="range" min="40" max="300" value="100">
+   <output id="level">100%</output><button id="reset">Reset</button>
+  </div>
+ </div>
+</section>
+<aside>
+ <div id="progressbox">
+  <div class="row"><h1 id="title">Film review</h1><span id="count"></span></div>
+  <div class="track"><div id="progress"></div></div>
+ </div>
+ <div id="panel">
+  <div id="apInfo" hidden>
+    <div class="row"><span>View tag</span><b>AP</b></div>
+    <div class="row"><span>Series</span><b>Bilateral PA fixed flexion</b></div>
+    <p>The labels disagree. Choose indeterminate if you cannot establish the projection.</p>
+  </div>
+  <p id="orientation">Use the patient’s right and left. Check the side markers against the original film.</p>
+  <fieldset id="form" disabled>
+   <div id="quickReview" hidden>
+    <div class="row">
+     <button type="button" id="bothClear" aria-describedby="quickDetails quickHint" disabled>Confirm both knees</button>
+    </div>
+    <p id="quickDetails">Usable bilateral PA · Both native · Clear markers · No hardware</p>
+    <p id="quickHint" hidden></p>
+   </div>
+   <h2>Projection</h2>
+   <div id="projection"></div>
+   <p id="projectionHint" hidden></p>
+   <div id="full">
+    <h2>Bilateral film</h2><div id="bilateral"></div>
+    <div class="twosides" id="sides"></div>
+    <p class="help">? records an unresolved answer and keeps that audit value blank. PA usability includes positioning, framing and readability.</p>
+   </div>
+   <div id="ap" hidden>
+    <h2><label for="apnotes">Film notes</label></h2>
+    <textarea id="apnotes" rows="4" placeholder="Optional evidence or reason for uncertainty" maxlength="3000" spellcheck="false"></textarea>
+    <p class="help">One decision covers the whole film. Keep notes free of identifiers.</p>
+   </div>
+  </fieldset>
+  <div id="issues" role="status" hidden></div>
+ </div>
+ <footer>
+  <div id="error" role="alert" hidden></div>
+  <div class="row" id="undoRow" hidden>
+   <span id="lastApproval" role="status"></span>
+   <button type="button" id="undoBoth" aria-describedby="lastApproval" hidden>↶ Undo</button>
+  </div>
+  <div class="row"><span id="saveStatus" aria-live="polite">Local review</span><button id="jump" disabled>Next unfinished</button></div>
+  <div class="row" id="bottomrow"><button id="save" disabled>Save</button><button id="advance" class="primary" title="Save &amp; next (⌘ Return)" disabled>Save &amp; next →</button></div>
+ </footer>
+</aside>
+</main>
+<script>
+/* REVIEW_JS */
+</script>
+</body>
+</html>
