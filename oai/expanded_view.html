@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>OAI · Radiographic prediction of MRI lesions</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f6f6;color:#132d38;font:15px/1.48 -apple-system,BlinkMacSystemFont,Arial,sans-serif;font-variant-numeric:tabular-nums}
+header{background:#12333e;color:white}main,.wrap{width:min(1080px,94vw);margin:auto}.wrap{padding:28px 0 22px}h1,h2,p{margin:0}h1{font:normal clamp(26px,4vw,40px)/1.2 Georgia,serif;margin-top:6px}h2{font-size:19px;margin-bottom:6px}
+header p{color:#c1dee3;margin-top:8px}small,.tiny{font-size:12px;text-transform:uppercase;font-weight:650;letter-spacing:1.4px}small{color:#88e5cf}
+nav,.controls,.key,.heading{display:flex;gap:10px;align-items:center;flex-wrap:wrap}nav{margin:22px 0 14px}
+button,select{border:1px solid #a3b8bf;border-radius:7px;background:white;padding:9px 14px;color:#153340;font:inherit;cursor:pointer}button[aria-pressed=true]{background:#125b55;border-color:#125b55;color:white}button:hover,button:focus-visible,select:focus-visible{outline:2px solid #c47822;outline-offset:2px}
+section{background:white;border:1px solid #d4dfe0;border-radius:12px;padding:22px;margin:16px 0}p{color:#45606b}b{color:#173d46}.heading{justify-content:space-between}.controls{justify-content:space-between}.key{font-size:13px;gap:14px}.key span{display:inline-flex;align-items:center;gap:6px}.dot{width:10px;height:10px;display:inline-block;border-radius:50%;background:#177a71}.amber{background:#b75a16;border-radius:2px}.track{height:44px;position:relative;background:repeating-linear-gradient(to right,#dfe7e9 0px,#dfe7e9 1px,transparent 1px,transparent 25%);border-right:1px solid #dfe7e9}
+.chart{margin-top:18px}.row{display:grid;grid-template-columns:215px minmax(205px,1fr) 135px 135px;gap:18px;align-items:center;padding:9px 0;border-bottom:1px solid #e7edee}
+.row:last-child{border-bottom:0}.row .score{font-size:17px;font-weight:650;text-align:right}.score em{display:block;font:12px/1.5 -apple-system,BlinkMacSystemFont,Arial,sans-serif;color:#61727e}
+.top{font-size:12px;color:#48646f;text-align:right}.top span:first-child{text-align:left}.axis{display:flex;justify-content:space-between}
+.band{position:absolute;border-top:2px solid #177a71;top:13px}.band.alt{border-color:#b75a16;top:30px}.point{position:absolute;top:14px;transform:translate(-50%,-50%)}.point.amber{top:31px}
+.table{overflow-x:auto}table{border-collapse:collapse;width:100%;text-align:right;margin:12px 0 6px;white-space:nowrap}td,th{padding:9px 10px;border-bottom:1px solid #e3eaec}td:first-child,th:first-child{text-align:left}th{font-size:12px;color:#455f69}thead{background:#f3f6f6}.sub{font-size:13px;color:#526b73;margin-top:9px}
+a{color:#116a66}footer{padding:4px 0 36px;color:#405965}.note{padding:12px 16px;border-left:3px solid #bc6523;background:#fff9f0}.tiny{color:#16645e}.scroll{overflow-x:auto}.chart{min-width:760px}
+@media(max-width:750px){section{padding:14px}nav{gap:6px}button{padding:7px 9px;font-size:14px}.row{grid-template-columns:180px 220px 125px 125px;gap:14px}.chart{min-width:695px}}
+</style></head>
+<body>
+<header><div class="wrap"><small>Osteoarthritis Initiative &nbsp; / &nbsp; Internal validation</small>
+<h1>What do X-rays add to conventional grading?</h1>
+<p>Compare the same knees under participant and clinical center holdout.</p></div></header>
+<main>
+<nav aria-label="Select MRI outcome"><button data-target="size" aria-pressed="true">BML</button><button data-target="matched" aria-pressed="false">BML on matched knees</button><button data-target="dominant" aria-pressed="false">BME proxy</button></nav>
+<p id="definition"></p>
+<section>
+<div class="controls"><div><label for="group" class="tiny">Analysis group &nbsp;</label><select id="group"></select></div><b id="population" aria-live="polite"></b></div>
+<p class="sub" id="scope"></p>
+<div class="scroll"><div class="chart" id="chart"></div></div>
+<div class="key"><span><i class="dot"></i>Patient splits</span><span><i class="dot amber"></i>Held-out centers</span><span>Lines show 95% intervals</span></div>
+<p class="sub">The original model uses age, sex, BMI, KL and medial and lateral JSN. The expanded model adds four scores each for osteophytes, sclerosis and cysts. The image score comes from fine-tuned ConvNeXt-Tiny.</p>
+</section>
+<section><h2>Paired AUROC differences</h2><p>Positive values favor the additional predictors. Intervals crossing zero leave the direction uncertain.</p>
+<div class="table"><table><thead><tr><th>Comparison</th><th>Patient splits</th><th>Held-out centers</th></tr></thead><tbody id="effects"></tbody></table></div>
+<p class="sub" id="shift"></p></section>
+<section><h2>Each center held out in turn</h2><p>All grades within each center. The model was trained on the other four center codes.</p>
+<div class="table"><table><thead><tr><th>Center</th><th>Positive / knees</th><th>Original</th><th>Expanded</th><th>Image only</th><th>Expanded + image</th><th>Image gain (95% interval)</th></tr></thead><tbody id="centers"></tbody></table></div></section>
+<section><h2>Reading these estimates</h2>
+<p class="note">The extended scores were missing by design on 357 knees, all KL 0–1. Results describe a selected cohort. The BME proxy requires a predominantly noncystic large lesion and does not establish pure edema.</p>
+<p class="sub">Patient results average three grouped five-fold evaluations. Center results pool held-out predictions from A–E. Both knees stay with their participant. These are internal OAI checks. The 2,000 paired participant bootstrap draws keep model scores and repeated predictions together. Intervals condition on the fitted models and observed centers. Sparse subgroups are exploratory.</p></section>
+<footer><a href="comparison.md">Full comparison</a> &nbsp; · &nbsp; <a href="feature_groups.md">Individual radiographic features</a> &nbsp; · &nbsp; <a href="contrasts.csv">AUROCs and paired intervals</a> &nbsp; · &nbsp; <a href="eligibility.md">Cohort definition</a></footer>
+</main>
+<script>
+'use strict';
+const scores=__DATA__;
+const el=k=>document.getElementById(k);
+const models={B:"Original grades + clinical",E:"Expanded grades + clinical",T:"Image only",U:"Original + image",V:"Expanded + image"};
+const changes={"E minus B":"Add 12 grades","U minus B":"Add image to original","V minus E":"Add image to expanded","V minus U":"Add 12 grades to original + image"};
+const names={size:"BML requires MOAKS size grade 2 or 3 in at least one of ten tibiofemoral regions. Size includes cysts.",matched:"The same BML definition, refitted on the exact knees and folds used for the BME proxy.",dominant:"BME proxy requires both size grade 2 or 3 and a noncystic proportion above 66% in the same region. Knees with indeterminate outcomes were excluded."};
+const pt="random mean",site="site",shift="site minus random";
+let target="size";
+const fmt=v=>v==null?"—":v.toFixed(3);
+const signed=v=>v==null?"—":(v>0?"+":"")+v.toFixed(4);
+const effect=a=>a[0]==null?"—":signed(a[0])+" ("+signed(a[1])+" to "+signed(a[2])+")";
+const cell=a=>'<div class="score">'+fmt(a[0])+'<em>'+fmt(a[1])+' to '+fmt(a[2])+'</em></div>';
+const tr=values=>'<tr>'+values.map(x=>'<td>'+x+'</td>').join('')+'</tr>';
+for(const label of Object.keys(scores.size))el("group").add(new Option(label==="All"?"All knees":label,label));
+function render(){
+ const group=el("group").value,r=scores[target][group];
+ el("definition").textContent=names[target];
+ el("population").textContent=r.positive.toLocaleString()+" positive / "+r.n.toLocaleString()+" knees · "+r.people.toLocaleString()+" participants";
+ el("scope").textContent=group.startsWith("Within")?"Only positive–negative pairs sharing the same "+(group==="Within KL"?"KL grade":"center code")+" contribute to ranking.":"AUROC on held-out predictions. Values closer to 1 indicate better discrimination.";
+ const values=[pt,site].flatMap(s=>Object.keys(models).flatMap(k=>r[s][k])).filter(Number.isFinite);
+ const min=Math.max(0,Math.floor(Math.min(.70,...values)*10)/10);
+ const pos=v=>100*(v-min)/(1-min);
+ function mark(a,alt){
+  if(a[0]==null)return "";
+  return '<i class="band '+(alt?"alt":"")+'" style="left:'+pos(a[1])+'%;width:'+(pos(a[2])-pos(a[1]))+'%"></i><i class="dot point '+(alt?"amber":"")+'" style="left:'+pos(a[0])+'%"></i>';
+ }
+ let html='<div class="row top"><span>Model</span><div class="axis">'+Array.from({length:5},(_,i)=>'<span>'+(min+i*(1-min)/4).toFixed(2)+'</span>').join("")+'</div><span>Patient splits</span><span>Held-out centers</span></div>';
+ for(const [k,name] of Object.entries(models)){
+  const a=r[pt][k],b=r[site][k];
+  html+='<div class="row"><b>'+name+'</b><div class="track">'+mark(a,false)+mark(b,true)+'</div>'+cell(a)+cell(b)+'</div>';
+ }
+ el("chart").innerHTML=html;
+ el("effects").innerHTML=Object.entries(changes).map(([k,label])=>tr([label,effect(r[pt][k]),effect(r[site][k])])).join("");
+ el("shift").textContent="Held-out center minus patient-split AUROC for the expanded model with images was "+effect(r[shift].V)+".";
+ el("centers").innerHTML=Array.from("ABCDE",s=>{const c=scores[target]["Site "+s];return tr([s,c.positive+" / "+c.n,...["B","E","T","V"].map(k=>fmt(c[site][k][0])),effect(c[site]["V minus E"])]);}).join("");
+}
+const buttons=document.querySelectorAll("[data-target]");
+for(const btn of buttons)btn.onclick=()=>{target=btn.dataset.target;for(const b of buttons)b.setAttribute("aria-pressed",String(b===btn));render();};
+el("group").onchange=render;
+render();
+</script></body></html>

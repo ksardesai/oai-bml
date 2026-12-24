@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>OAI · Lateral and whole-knee AUROC</title>
+<style>
+:root{--ink:#142e43;--muted:#485e71;--accent:#056558;--rule:#d6e1e7;--tint:#e4f3ef;background:#f3f6f8;color:var(--ink);font:15px/1.5 -apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif}
+*{box-sizing:border-box}
+body{margin:0}
+main{margin:auto;max-width:1160px;padding:36px 32px}
+header,.title,.summary,footer{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+h1{margin:5px 0 0;line-height:1.15;letter-spacing:-1px;font-weight:650;font-size:clamp(26px,3.4vw,36px)}
+h2{font-size:18px;letter-spacing:-.25px;margin:0}
+p{font-size:14px;color:var(--muted);margin:5px 0}
+small{display:block;font-size:12px;font-weight:450;color:var(--muted)}
+.kicker{font-size:11px;letter-spacing:1.6px;color:var(--accent);text-transform:uppercase;font-weight:700}
+footer{justify-content:flex-start;gap:18px;font-size:13px;margin:20px 0 0}
+a{color:var(--accent);text-underline-offset:4px}
+.panel,details{background:#fff;border:1px solid var(--rule);border-radius:14px;padding:18px 21px;margin:16px 0}
+nav{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:14px}
+label{font-size:12px;font-weight:600;display:grid;gap:5px;min-width:0}
+select{font:inherit;font-size:14px;color:var(--ink);background:white;padding:7px 9px;min-height:43px;border:1px solid #b6c6d1;border-radius:8px;width:100%;min-width:0;cursor:pointer}
+select:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid #a8650e;outline-offset:3px}
+#info{margin:14px 0 0}
+#info strong{color:var(--ink)}
+#note{background:#fff3d9;color:#704211;border-radius:8px;padding:8px 10px;margin:10px 0 0}
+#note:empty{display:none}
+#results{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;font-variant-numeric:tabular-nums}
+#results .panel{margin:0}
+.title{gap:5px}
+.summary{margin:14px 0 10px;padding:11px 14px;background:var(--tint);border-radius:10px;color:#064d43;font-weight:620}
+.score{text-align:right}.big{font-size:34px;line-height:1.2;letter-spacing:-1px}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th,td{padding:10px 4px;text-align:right;border-bottom:1px solid var(--rule)}
+th:first-child,tbody th{text-align:left}
+thead th{font-weight:570;color:var(--muted);font-size:12px}
+tbody th{font-weight:510;font-size:13px}
+tbody tr:last-child>*{border-bottom:0}
+td{font-weight:570;white-space:nowrap;vertical-align:middle}
+.delta{width:34%;padding-left:10px}
+.track{height:14px;position:relative;margin:3px 4px 0;background:linear-gradient(var(--rule),var(--rule)) center/100% 1px no-repeat}
+.track:before{position:absolute;content:"";width:1px;height:14px;left:50%;background:#8197a5}
+.track b,.track i{position:absolute;top:50%;transform:translateY(-50%);height:3px;border-radius:5px;background:#486477}
+.track b{height:9px;width:9px;border-radius:50%;transform:translate(-50%,-50%);box-shadow:0 0 0 1px white}
+.positive .track b,.positive .track i{background:var(--accent)}
+.negative .track b,.negative .track i{background:#a84c1c}
+.legend{font-size:13px;margin:10px 3px;color:var(--muted)}
+#stability{margin-top:18px}
+.scroller{overflow:auto;margin-top:10px}
+#stability th,#stability td{white-space:nowrap;padding:9px}
+#stability td:nth-child(3),#stability td:nth-child(6){background:#eff8f6;color:var(--accent);font-weight:650}
+#stability tbody tr.selected>*{box-shadow:inset 0 1px #a2c7be,inset 0 -1px #a2c7be}
+#stability tr.selected th{border-left:3px solid var(--accent)}
+summary{cursor:pointer;font-size:15px;font-weight:620}
+details p{margin:12px 0 0}
+@media(max-width:980px){nav{grid-template-columns:1fr 1fr}main{padding:24px 16px}.panel,details{padding:16px}}
+@media(max-width:850px){#results{grid-template-columns:1fr}.title{gap:4px}#stability th:first-child{position:sticky;left:0;background:white}}
+@media(max-width:510px){main{padding:20px 10px}.panel,details{padding:13px}nav{grid-template-columns:1fr;gap:10px}label{gap:3px}select{min-height:40px}td small{font-size:11px}tbody th{font-size:12px}td,th{padding:8px 2px}.delta{padding-left:3px}.summary{margin:10px 0 5px}.score{margin-left:auto}footer{gap:13px}}
+@media(max-width:370px){td small{white-space:normal}td{white-space:normal}.delta{width:37%}.summary{padding:8px;gap:4px}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div>
+<div class="kicker">Osteoarthritis Initiative · Internal validation</div>
+<h1>Do extra X-ray crops improve prediction?</h1>
+</div>
+<a href="comparison.md">Summary tables</a>
+</header>
+<section class="panel" aria-label="Comparison settings">
+<nav aria-label="Filter results">
+<label>MRI target<select id="area"></select></label>
+<label>Model inputs<select id="mode">
+<option value="image">X-rays alone</option>
+<option value="clinical">Conventional + X-rays</option>
+</select></label>
+<label>Validation<select id="scheme"></select></label>
+<label>Knees to compare<select id="group"></select></label>
+</nav>
+<p id="info"></p>
+<p id="note"></p>
+</section>
+<noscript>Enable JavaScript to change the comparison, or use the summary tables.</noscript>
+<div id="results" aria-live="polite"></div>
+<p class="legend" id="legend"></p>
+<section class="panel" id="stability">
+<h2>How stable are the AUROCs across splits?</h2>
+<p id="reference"></p>
+<div class="scroller" tabindex="0" role="region" aria-label="Scroll for all validation comparisons">
+<table aria-label="AUROCs by validation design">
+<thead><tr><th>Validation</th><th>BML · Ref</th><th>BML · Combined</th><th>Change</th><th>BME proxy · Ref</th><th>BME proxy · Combined</th><th>Change</th></tr></thead>
+<tbody id="splits"></tbody>
+</table>
+</div>
+<p>Each patient split uses five folds. The mean averages three AUROCs on the same patients. Site validation pools predictions from five OAI enrollment codes held out in turn.</p>
+</section>
+<details>
+<summary>What do BML, BME proxy and whole knee mean?</summary>
+<p>BML requires a MOAKS size grade of 2 or 3 in at least one eligible MRI subregion, including cysts. The BME proxy also requires over 66% noncystic tissue at that same subregion. This MRI proxy can include some cystic tissue.</p>
+<p>The lateral target covers three tibial subregions and two femoral subregions. The whole-knee target includes these five plus their medial counterparts. It excludes patellofemoral and subspinous regions. Multiple qualifying lesions count once per knee.</p>
+<p>Both outcomes use knees with known proxy status. Project 30 lacks composition scores and contributes only negative knees. The project filter limits evaluation to projects 22 and 65, which recorded composition. The target populations overlap and can differ in size.</p>
+</details>
+<details>
+<summary>Which models are being compared?</summary>
+<p>Every model in one comparison predicts the same outcome in the same test knees. The lateral model combines features from the lateral tibial plateau and lateral femoral condyle. The four-crop model adds both medial regions. The single whole-knee model uses one broad X-ray crop. For whole-knee prediction each model was trained on the ten-subregion target.</p>
+<p>The image-only models use the X-ray at prediction time. The conventional model uses age, sex, BMI, reader KL grade and both joint-space narrowing grades. Select “Conventional + X-rays” to compare adding each image score to this model. The crops overlap and combining features widens the classifier, so an improvement cannot be attributed specifically to one structure.</p>
+</details>
+<details>
+<summary>What do the intervals and subgroup estimates mean?</summary>
+<p>AUROC measures ranking ability. An AUROC of 0.5 corresponds to chance. The paired change subtracts each reference AUROC from the combined model’s AUROC before rounding. When its interval includes zero, the direction remains uncertain.</p>
+<p>Each of 2,000 bootstrap samples keeps a participant’s knees, predictions and splits together. Samples without eligible pairs are omitted. A dash means an estimate is unavailable. Intervals condition on the fitted scores and sites. They exclude variability from retraining, selecting models and testing new sites. These exploratory comparisons have no adjustment for multiplicity.</p>
+<p>Same-grade and same-site comparisons rank eligible positive and negative pairs with the same KL grade or the same OAI enrollment code. All eligible pairs have equal weight. Counts describe knees before pair restrictions. The symptomatic subgroup requires frequent symptoms on that side.</p>
+</details>
+<footer>
+<a href="labels.md">MRI counts</a>
+<a href="expanded.md">Expanded grading benchmark</a>
+<a href="composition.md">BME proxy among BML-positive knees</a>
+<a href="all_size.md">BML in all 2,016 knees</a>
+<a href="overlap.md">Isolated and overlapping lesions</a>
+<a href="audit.md">Validation checks</a>
+<a href="../dev09/regional_signoff.md">Crop approval</a>
+<a href="../dev09/comparison.md">Earlier medial experiment</a>
+</footer>
+</main>
+<script>
+"use strict";
+const study=__RESULTS__;
+const el=id=>document.getElementById(id);
+const labels={"All":"All matched knees","Within KL":"Same KL grade","Within site":"Same site","Within site and KL":"Same site and KL grade","KL 0-1":"KL 0–1","KL 0-2":"KL 0–2","Symptomatic KL 0-2":"Symptomatic KL 0–2","Projects 22 and 65 within KL":"Projects 22 and 65, same KL"};
+const schemes=["Held-out sites","Patient mean","Patient split 1","Patient split 2","Patient split 3"];
+const targets=["size","dominant"];
+const n=x=>x.toLocaleString("en-US");
+const fmt=(x,signed=false)=>x===null?"—":(x>0&&signed?"+":"")+x.toFixed(signed?4:3);
+const limits=(values,signed=false)=>values[1]===null?"—":fmt(values[1],signed)+" to "+fmt(values[2],signed);
+for(const [key,title] of Object.entries(study.areas))el("area").add(new Option(title,key));
+study.splits.forEach((key,i)=>el("scheme").add(new Option(schemes[i],key)));
+for(const g of Object.keys(Object.values(study.values)[0]))el("group").add(new Option(labels[g]||g,g));
+function changes(values,extent){
+ const [v,lo,hi]=values;
+ if(v===null)return "";
+ const pos=x=>50+50*x/extent;
+ const interval=lo===null?"":'<i style="left:'+pos(lo)+'%;width:'+(pos(hi)-pos(lo))+'%"></i>';
+ return '<div class="track" aria-hidden="true">'+interval+'<b style="left:'+pos(v)+'%"></b></div>';
+}
+function comparison(label,reference,delta,extent){
+ const tint=delta[1]>0?"positive":delta[2]<0?"negative":"";
+ return '<tr><th scope="row">'+label+'</th><td>'+fmt(reference[0])+'<small>'+limits(reference)+'</small></td><td class="delta '+tint+'">'+fmt(delta[0],true)+'<small>'+limits(delta,true)+'</small>'+changes(delta,extent)+'</td></tr>';
+}
+function render(){
+ const r=el("area").value,s=el("scheme").value,g=el("group").value;
+ const clinical=el("mode").value==="clinical";
+ const cell=study.values[r][g],names=study.arms[r],namesList=Object.entries(names).filter(([k])=>k!=="fusion");
+ const references=clinical?[["clinical","Conventional"],...namesList.map(([k,label])=>["clinical_"+k,"+ "+label])]:namesList;
+ const model=clinical?"clinical_fusion":"fusion";
+ const combined=(clinical?"Conventional + ":"")+names.fusion;
+ const description=r==="lateral"?"A lesion in either lateral bone.":"A lesion in either tibiofemoral compartment.";
+ const definition=clinical?" Each + row adds its image score to conventional grading and demographics.":" All models use only the X-ray at prediction.";
+ const pairing=g==="Within site and KL"?" Compare knees at the same site and KL grade.":g==="Within site"?" Compare knees at the same site.":(g==="Within KL"||g.includes("within KL"))?" Compare knees of the same KL grade.":"";
+ el("info").innerHTML="<strong>"+n(cell.size.knees)+" knees · "+n(cell.size.people)+" participants.</strong> "+description+definition+pairing;
+ el("note").textContent=targets.some(t=>!cell[t].pairs)?"At least one outcome has no eligible positive–negative pairs. A dash marks unavailable estimates.":cell.dominant.positive_people<30?"Few people have a positive MRI result for at least one outcome. Small changes in this subgroup can move the AUROC substantially.":"";
+ const magnitudes=targets.flatMap(t=>references.flatMap(([k])=>cell[t].scores[s][model+" minus "+k])).filter(Number.isFinite);
+ const extent=Math.ceil(100*Math.max(0.01,...magnitudes.map(Math.abs)))/100;
+ el("results").innerHTML=targets.map(t=>{
+  const d=cell[t],v=d.scores[s],a=v[model];
+  const title=t==="size"?"BML":"BME proxy";
+  return '<section class="panel"><div class="title"><h2>'+title+'</h2><small>'+n(d.positive)+' positive knees · '+n(d.positive_people)+' people</small></div>'+
+    '<div class="summary"><div>'+combined+'<small>Combined AUROC</small></div><div class="score"><div class="big">'+fmt(a[0])+'</div><small>'+limits(a)+'</small></div></div>'+
+    '<table aria-label="'+title+' reference models"><thead><tr><th>Reference</th><th>AUROC</th><th>Change</th></tr></thead><tbody>'+
+    references.map(([k,label])=>comparison(label,v[k],v[model+" minus "+k],extent)).join("")+
+    '</tbody></table><small>'+n(d.pairs)+' eligible pairs · '+n(d.valid_draws)+' valid bootstrap draws</small></section>';
+ }).join("");
+ el("legend").textContent="Changes compare the combined model with each reference. Positive favors combining crops. The center mark is zero and the scale spans ±"+extent.toFixed(2)+" for both panels. Lines and ranges show 95% patient bootstrap intervals.";
+ const [primary,caption]=references[0];
+ el("reference").textContent="Reference (Ref) is "+caption.toLowerCase()+". The combined model uses "+combined.toLowerCase()+".";
+ el("splits").innerHTML=[0,1,2,3,4].map(i=>{
+   const name=study.splits[i];
+   return '<tr'+(s===name?' class="selected"':'')+'><th scope="row">'+schemes[i]+'</th>'+targets.map(t=>{
+     const v=cell[t].scores[name];
+     return '<td>'+fmt(v[primary][0])+'</td><td>'+fmt(v[model][0])+'</td><td>'+fmt(v[model+" minus "+primary][0],true)+'</td>';
+   }).join("")+'</tr>';
+ }).join("");
+}
+for(const k of ["area","mode","scheme","group"])el(k).onchange=render;
+render();
+</script>
+</body>
+</html>

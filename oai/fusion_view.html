@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Two medial knee views | OAI</title>
+<style>
+:root{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#f5f7f6;color:#17343e;line-height:1.47;--accent:#146659;--dim:#536c75;--border:#d9e5e2}
+*{box-sizing:border-box}body{margin:0}main{max-width:1060px;margin:auto;padding:35px 25px}
+header span{color:var(--accent);font-weight:650;letter-spacing:1.7px;text-transform:uppercase;font-size:12px}
+h1{font-size:clamp(25px,4vw,38px);line-height:1.2;margin:8px 0;letter-spacing:-1.25px}
+h2{font-size:17px;margin:0}p{font-size:14px;color:var(--dim);margin:6px 0}
+.box,details{background:white;border:1px solid var(--border);padding:20px;border-radius:14px;margin:16px 0}
+nav{display:flex;flex-wrap:wrap;align-items:end;gap:14px}
+nav label{flex:1 1 190px;display:grid;font-size:12px;gap:5px;color:var(--dim);font-weight:600}
+select{border:1px solid #b9cfcd;background:white;font:inherit;font-size:14px;cursor:pointer;min-height:42px;color:#17343e;padding:4px 8px;border-radius:7px;max-width:100%}
+select:focus-visible,summary:focus-visible{outline:3px solid #ce8b32;outline-offset:2px}
+#info{margin:14px 0 0}#note{padding:10px 13px;margin-top:12px;background:#fff6df;color:#774518;border-radius:8px}#note:empty{display:none}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.duo section{margin:0;min-width:0}
+.big{font-size:35px;letter-spacing:-1px;color:var(--accent);font-weight:600}
+.measure strong{font-weight:550}small{display:block;font-size:12px;color:var(--dim);font-weight:420}
+.cards{margin-top:12px;display:flex;align-items:center;justify-content:space-between;padding:12px 14px;background:#e9f5f0;border-radius:10px;gap:10px}
+.cards>div:last-child{text-align:right}
+.result{display:grid;grid-template-columns:minmax(0,1fr) 128px;align-items:center;gap:8px;font-size:14px;margin:12px 0}
+.measure{text-align:right;font-size:16px}.delta{color:#103b48;border-top:1px solid var(--border);padding-top:10px}
+.bands{position:relative;height:16px;margin:4px 6px 0;background:linear-gradient(#d9e5e2,#d9e5e2) center/100% 1px no-repeat}
+.bands:before{content:"";position:absolute;left:50%;height:16px;width:1px;background:#96b0b6}
+.bands i,.bands b{position:absolute;top:50%;height:3px;transform:translateY(-50%);border-radius:2px;background:#3c6479}
+.bands b{width:10px;height:10px;border-radius:50%;transform:translate(-50%,-50%);box-shadow:0 0 0 2px white}
+.paired .bands b,.paired .bands i{background:var(--accent)}
+.foot{font-size:12px;margin:9px 4px 18px}
+.scroll{overflow:auto}table{border-collapse:collapse;width:100%;font-size:14px;white-space:nowrap;margin:5px 0}
+th,td{text-align:right;border-bottom:1px solid var(--border);padding:10px 8px;font-weight:480}
+th{color:var(--dim);font-size:12px}td:first-child,th:first-child{text-align:left}
+td:nth-child(3),td:nth-child(5){color:var(--accent);background:#edf7f4;font-weight:650}
+#results,table{font-variant-numeric:tabular-nums}summary{font-size:15px;font-weight:600;cursor:pointer}details p{margin-top:12px}
+a{color:var(--accent);text-underline-offset:3px}footer{display:flex;gap:14px;flex-wrap:wrap;font-size:13px}
+@media(max-width:745px){main{padding:20px 12px}.box,details{padding:14px}.duo{grid-template-columns:1fr}nav{gap:10px}nav label{flex-basis:100%}td:first-child,th:first-child{position:sticky;left:0;background:#fff}.result{grid-template-columns:minmax(0,1fr) 110px}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<span>Osteoarthritis Initiative · Exploratory validation</span>
+<h1>Does a second crop improve prediction?</h1>
+<p>Compare the medial tibial plateau and femoral condyle on the same X-ray. Each comparison uses the same MRI outcome and test knees.</p>
+</header>
+<section class="box">
+<nav>
+<label>MRI location<select id="area"></select></label>
+<label>Validation<select id="scheme"></select></label>
+<label>Which knees to compare<select id="group"></select></label>
+</nav>
+<p id="info"></p><p id="note"></p>
+</section>
+<div class="duo" id="results" aria-live="polite"></div>
+<p class="foot">AUROC ranges from 0 to 1. The vertical tick marks 0.5, or chance ranking. Lines show 95% patient bootstrap intervals. A change interval spanning zero leaves the direction uncertain.</p>
+<section class="box">
+<h2>How stable is the image-only result?</h2>
+<p id="population"></p>
+<div class="scroll">
+<table aria-label="AUROCs across patient assignments"><thead id="head"></thead><tbody id="splits"></tbody></table>
+</div>
+<p>Columns marked “both” use a single network that processes the two images together. Each patient split uses five folds. The site estimate pools predictions from five enrollment codes, each held out in turn.</p>
+</section>
+<details>
+<summary>Does the image add to conventional grading?</summary>
+<p>The conventional model uses age, sex, BMI, reader KL grade and medial and lateral joint-space narrowing. The other models add one image score to these variables.</p>
+<div class="scroll"><table aria-label="Conventional models"><thead><tr><th>Model</th><th>BML</th><th>BME proxy</th></tr></thead><tbody id="clinical"></tbody></table></div>
+<p>Separate AUROCs are shown for conventional grading, adding one crop where available, and adding the joint image score. The paired change rows compare models on identical patients.</p>
+</details>
+<details>
+<summary>What counts as a lesion?</summary>
+<p>BML requires a MOAKS size grade of 2 or 3 in at least one qualifying MRI subregion, including cysts. The BME proxy also requires a noncystic fraction above 66% in the same subregion. That definition allows some cystic tissue.</p>
+<p>Tibial outcomes use anterior, central and posterior subregions. Femoral outcomes use central and posterior subregions. “Either medial bone” accepts a qualifying subregion in either location and counts a knee once. Each target has its own paired population of knees with both outcomes determined. The three populations overlap.</p>
+<p>All models use the same training depth and 224 × 224 inputs. The paired model combines two 768-feature vectors before classifying the knee. KL grade is an auxiliary training target. The image-only models use only the X-ray at inference. The two crops overlap near the joint margin.</p>
+<p>All reviewed images were retained. The composition restriction excludes knees whose proxy status cannot be determined. Project 30 supplies only negatives to each matched comparison. Select projects 22 and 65 to inspect results on projects that recorded composition.</p>
+</details>
+<details>
+<summary>How should I interpret the intervals?</summary>
+<p>The site estimates use enrollment codes A–E in this dataset. Within-site comparisons require a shared code and therefore a shared held-out model. Same-grade comparisons only rank a positive knee against negative knees with the same KL grade. Each eligible pair has equal weight. The symptomatic group requires frequent symptoms on the same side at screening.</p>
+<p>The three patient splits reuse participants and are averaged after ranking in each. The 2,000 bootstrap draws keep each patient's knees and all model scores together. Draws with no eligible pairs cannot yield an AUROC and are omitted. A dash indicates an unavailable estimate. Intervals condition on fitted predictions and omit variation from retraining, site sampling and selecting among many comparisons. These results are internal to OAI.</p>
+</details>
+<footer><a href="comparison.md">Detailed comparison</a><a href="labels.md">MRI counts</a><a href="overlap.md">Isolated lesions</a><a href="regional_signoff.md">Review record</a><a href="audit.md">Quality checks</a></footer>
+</main>
+<script>
+"use strict";
+const study=__RESULTS__;
+const el=id=>document.getElementById(id);
+const labels={"All":"All matched knees","Within KL":"Same KL grade","Within site":"Same site","Within site and KL":"Same site and KL grade","KL 0-1":"KL 0–1","KL 0-2":"KL 0–2","Symptomatic KL 0-2":"Symptomatic KL 0–2","Projects 22 and 65 within KL":"Projects 22 and 65, same KL"};
+const schemeNames=["Held-out sites","Mean of patient splits","Patient split 1","Patient split 2","Patient split 3"];
+for(const [k,v] of Object.entries(study.areas))el("area").add(new Option(v,k));
+study.splits.forEach((v,i)=>el("scheme").add(new Option(schemeNames[i],v)));
+for(const k of Object.keys(Object.values(study.values)[0]))el("group").add(new Option(labels[k]||k,k));
+const n=x=>x.toLocaleString("en-US");
+const fmt=(v,sign=false)=>v===null?"—":(sign&&v>0?"+":"")+v.toFixed(sign?4:3);
+const range=(a,sign=false)=>a[1]===null?"—":fmt(a[1],sign)+" to "+fmt(a[2],sign);
+function band(a){
+ if(a[0]===null)return "";
+ const mark='<b style="left:'+100*a[0]+'%"></b>';
+ const interval=a[1]===null?"":'<i style="left:'+100*a[1]+'%;width:'+100*(a[2]-a[1])+'%"></i>';
+ return '<div class="bands" aria-hidden="true">'+interval+mark+'</div>';
+}
+function row(label,a,sign=false,paired=false){
+ return '<div class="result '+(sign?'delta':paired?'paired':'')+'"><div>'+label+(sign?'':band(a))+'</div><div class="measure"><strong>'+fmt(a[0],sign)+'</strong><small>'+range(a,sign)+'</small></div></div>';
+}
+function render(){
+ const r=el("area").value,s=el("scheme").value,g=el("group").value,cell=study.values[r][g];
+ const names=r==="joint"?[["tibia","Tibia"],["femur","Femur"]]:[["single",r==="mt"?"Tibia":"Femur"]];
+ const targets=["size","dominant"];
+ const text=g.includes("KL")&&g.includes("site")?"Each positive and negative pair shares both grade and enrollment code.":(g==="Within KL"||g.includes("within KL"))?"Each pair shares the same KL grade.":(g==="Within site"?"Each pair shares the same enrollment code.":"Positive knees are ranked against all negatives in the selected group.");
+ el("info").textContent=study.areas[r]+" · "+n(cell.size.knees)+" knees from "+n(cell.size.people)+" people. "+text;
+ el("note").textContent=cell.dominant.positive_people<30?"Few positive patients contribute to at least one outcome. A small number of knees can shift these estimates substantially.":"";
+ el("results").innerHTML=targets.map(t=>{
+   const d=cell[t],a=d.scores[s];
+   return '<section class="box"><h2>'+(t==="size"?"BML":"BME proxy")+'</h2><p>'+n(d.positive)+' positive knees in '+n(d.positive_people)+' people</p><div class="cards"><div>Both crops<small>Image-only AUROC</small></div><div><div class="big">'+fmt(a.fusion[0])+'</div><small>'+range(a.fusion)+'</small></div></div>'+
+     names.map(([k,label])=>row(label+" alone",a[k])).join("")+row("Both crops",a.fusion,false,true)+names.map(([k,label])=>row("Change vs "+label.toLowerCase(),a["fusion minus "+k],true)).join("")+
+     '<small>'+n(d.valid_draws)+' valid bootstrap draws</small></section>';
+ }).join("");
+ const primary=names[0];
+ el("population").textContent=study.areas[r]+" · "+(labels[g]||g)+". "+(r==="joint"?"Tibia alone is the reference in this table. Both individual crops are compared above.":"");
+ el("head").innerHTML="<tr><th>Validation</th><th>BML · "+primary[1]+"</th><th>BML · Both</th><th>BME proxy · "+primary[1]+"</th><th>BME proxy · Both</th></tr>";
+ el("splits").innerHTML=[2,3,4,1,0].map(i=>"<tr><td>"+schemeNames[i]+"</td>"+targets.map(t=>{
+   const v=cell[t].scores[study.splits[i]];
+   return '<td>'+fmt(v[primary[0]][0])+'</td><td>'+fmt(v.fusion[0])+'</td>';
+ }).join("")+"</tr>").join("");
+ const steps=[["clinical","Conventional"]];
+ if(r!=="joint")steps.push(["clinical_single","Conventional + one crop"]);
+ steps.push(["clinical_fusion","Conventional + both crops"],["clinical_fusion minus clinical","Change vs conventional"]);
+ if(r!=="joint")steps.push(["clinical_fusion minus clinical_single","Change vs adding one crop"]);
+ el("clinical").innerHTML=steps.map(([k,label])=>"<tr><td>"+label+"</td>"+targets.map(t=>{
+   const v=cell[t].scores[s][k],sign=k.includes(" minus ");
+   return '<td>'+fmt(v[0],sign)+'<small>'+range(v,sign)+'</small></td>';
+ }).join("")+"</tr>").join("");
+}
+for(const key of ["area","group","scheme"])el(key).onchange=render;
+render();
+</script>
+</body>
+</html>
