@@ -1,0 +1,6 @@
+# Core ingestion and synthetic checks. See requirements-dev.lock for model development.
+numpy==1.26.4
+pandas==2.2.3
+pyreadstat>=1.3.5,<1.4
+pydicom>=3.0,<4
+pillow>=12,<14
